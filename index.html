@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFSI Centralized ICT &amp; Facility Fault Reporting System</title>
+<style>
+  :root {
+    --navy: #071d49;
+    --navy2: #0d2f72;
+    --blue: #1d5bbf;
+    --accent: #2563eb;
+    --bg: #f1f5f9;
+    --surf: #ffffff;
+    --soft: #f8fafc;
+    --text: #1e293b;
+    --head: #071d49;
+    --muted: #64748b;
+    --bd: #cbd5e1;
+    --shadow: 0 4px 16px rgba(7, 29, 73, 0.07);
+    --radius: 12px;
+  }
+  body.dark {
+    --navy: #0f172a;
+    --navy2: #1e293b;
+    --blue: #60a5fa;
+    --accent: #3b82f6;
+    --bg: #090e1a;
+    --surf: #131c2e;
+    --soft: #1b263b;
+    --text: #e2e8f0;
+    --head: #f1f5f9;
+    --muted: #94a3b8;
+    --bd: #334155;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Inter, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; transition: background 0.2s, color 0.2s; }
+  h1, h2, h3, h4 { color: var(--head); }
+
+  /* Navbar */
+  .navbar {
+    min-height: 66px;
+    background: linear-gradient(135deg, var(--navy), var(--navy2));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  .menu-toggle {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .menu-toggle:hover { background: rgba(255,255,255,0.18); }
+  .navbar-title { flex: 1; font-weight: 700; font-size: 18px; line-height: 1.25; min-width: 0; }
+  .navbar-title span { display: block; font-size: 11px; font-weight: 400; opacity: 0.85; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .acct-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 13px;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .acct-pill:hover { background: rgba(255,255,255,0.22); }
+  .role-tag {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .role-tag.student { background: #38bdf8; color: #082f49; }
+  .role-tag.admin { background: #fbbf24; color: #451a03; }
+
+  /* Layout & Sidebar */
+  .layout { display: flex; min-height: calc(100vh - 66px); }
+  .sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    padding: 18px 12px;
+    background: var(--surf);
+    border-right: 1px solid var(--bd);
+    transition: width 0.2s ease, transform 0.2s ease, padding 0.2s ease;
+    overflow: hidden;
+  }
+  .sidebar.collapsed { width: 0; padding: 0; border-right: 0; }
+  .menu-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 6px 12px 10px; white-space: nowrap; }
+  .nav-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 5px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-button:hover { background: var(--soft); }
+  .nav-button.active { background: var(--navy); color: #fff; }
+  body.dark .nav-button.active { background: var(--accent); color: #fff; }
+  .nav-divider { height: 1px; background: var(--bd); margin: 12px 8px; }
+  .lock-badge { margin-left: auto; font-size: 11px; padding: 2px 6px; border-radius: 6px; background: rgba(148,163,184,0.2); }
+
+  /* Main Area */
+  .main { flex: 1; min-width: 0; max-width: 1340px; margin: 0 auto; padding: 26px 20px 50px; }
+  .page { display: none; animation: fadeIn 0.18s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .welcome { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+  .welcome h1 { font-size: 26px; margin-bottom: 4px; }
+  .welcome p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  /* Stat Cards */
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat-card {
+    background: var(--surf);
+    border: 1px solid var(--bd);
+    border-top: 4px solid var(--navy);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 0.15s, box-shadow 0.15s, outline 0.15s;
+    position: relative;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.sel { outline: 2.5px solid var(--blue); background: var(--soft); }
+  .stat-card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 8px; }
+  .stat-card strong { font-size: 28px; color: var(--head); display: block; }
+  .stat-card small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .s-crit { border-top-color: #dc2626; }
+  .s-pend { border-top-color: #eab308; }
+  .s-prog { border-top-color: #2563eb; }
+  .s-res { border-top-color: #16a34a; }
+
+  /* Cards & Forms */
+  .grid2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+  .grid2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card {
+    min-width: 0;
+    padding: 22px;
+    background: var(--surf);
+    border: 1px solid var(--bd);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card-title { font-size: 19px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ig { margin-bottom: 15px; }
+  .ig label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--head); }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surf);
+    color: var(--text);
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  body.dark input, body.dark select, body.dark textarea { background: #0f172a; }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  textarea { min-height: 96px; resize: vertical; }
+
+  .sev { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sev div {
+    padding: 11px 6px;
+    border: 3px solid transparent;
+    border-radius: 9px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    color: #fff;
+    opacity: 0.82;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .sev div.sel { border-color: var(--head); opacity: 1; transform: scale(1.02); }
+  .sev .Critical { background: #dc2626; }
+  .sev .High { background: #f97316; }
+  .sev .Moderate { background: #eab308; color: #1e293b; }
+  .sev .Low { background: #2563eb; }
+
+  .btn {
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  body.dark .btn { background: var(--accent); }
+  .btn:hover { opacity: 0.92; }
+  .btn.full { width: 100%; }
+  .btn.ghost { background: var(--surf); color: var(--text); border: 1px solid var(--bd); }
+  .btn.danger { background: #dc2626; color: #fff; }
+  .btn.sm { padding: 7px 12px; font-size: 12.5px; }
+
+  .preview { display: none; max-width: 100%; max-height: 210px; object-fit: contain; margin-top: 10px; border: 1px solid var(--bd); border-radius: 8px; }
+  .guide { display: flex; gap: 12px; padding: 13px; background: var(--soft); border-radius: 9px; margin-bottom: 10px; border: 1px solid var(--bd); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .guide p, .note, .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+  /* Filters */
+  .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .filters label { font-size: 11.5px; font-weight: 700; display: block; margin-bottom: 5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+  .filters .wide { grid-column: span 2; }
+  .filter-section-title { font-size: 12px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--bd); }
+
+  .active-filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: var(--soft);
+    border: 1px solid var(--bd);
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .filter-chip {
+    background: var(--navy);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  body.dark .filter-chip { background: var(--accent); }
+
+  /* Reports List */
+  .rt { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .count { background: var(--soft); border: 1px solid var(--bd); padding: 6px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; }
+  .report { border: 1px solid var(--bd); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; background: var(--surf); overflow-wrap: anywhere; transition: border-color 0.15s; }
+  .report:hover { border-color: var(--blue); }
+  .rh { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .rtitle { font-weight: 700; font-size: 16.5px; color: var(--head); }
+  .meta { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 2px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+  .badge { padding: 5px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .p-Critical { background: #fee2e2; color: #991b1b; }
+  .p-High { background: #ffedd5; color: #9a3412; }
+  .p-Moderate { background: #fef9c3; color: #854d0e; }
+  .p-Low { background: #dbeafe; color: #1e40af; }
+  .st-Pending { background: #fef9c3; color: #854d0e; }
+  .st-In-Progress { background: #dbeafe; color: #1e40af; }
+  .st-Resolved { background: #dcfce7; color: #166534; }
+
+  .details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .box { background: var(--soft); padding: 10px 12px; border-radius: 8px; font-size: 13px; border: 1px solid var(--bd); }
+  .box b { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .desc { font-size: 14px; line-height: 1.65; white-space: pre-wrap; margin: 10px 0; padding: 10px 12px; background: var(--soft); border-radius: 8px; }
+  .admin-note-box { font-size: 13px; background: rgba(22, 163, 74, 0.09); border-left: 3px solid #16a34a; padding: 9px 12px; border-radius: 6px; margin-top: 8px; }
+  .rimg { display: block; max-width: 100%; width: 320px; max-height: 220px; object-fit: contain; border: 1px solid var(--bd); border-radius: 8px; margin: 10px 0; }
+
+  .ctrl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--bd); padding-top: 14px; margin-top: 12px; }
+  .ctrl select { flex: 0 1 170px; width: auto; }
+  .ctrl input[type="text"] { flex: 1 1 220px; width: auto; }
+
+  .empty { text-align: center; padding: 38px 20px; color: var(--muted); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--bd); flex-wrap: wrap; }
+  .row:last-child { border: 0; }
+  .ai { background: var(--soft); border-left: 4px solid var(--blue); border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.75; }
+  .ai h3 { font-size: 15px; margin: 10px 0 4px; }
+  .ai h3:first-child { margin-top: 0; }
+  .ai ul { padding-left: 22px; }
+
+  /* Toast / Message Banner */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--navy);
+    color: #fff;
+    padding: 13px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    z-index: 999;
+    display: none;
+    max-width: 360px;
+  }
+  .toast.error { background: #dc2626; }
+  .toast.success { background: #15803d; }
+
+  /* Account Cards & Demo Box */
+  .demo-box {
+    background: var(--soft);
+    border: 1px dashed var(--blue);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .profile-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: linear-gradient(135deg, var(--navy), var(--navy2));
+    color: #fff;
+    padding: 20px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+  }
+  .profile-banner h2 { color: #fff; font-size: 20px; margin-bottom: 4px; }
+  .profile-banner p { color: rgba(255,255,255,0.82); font-size: 13px; }
+  .hide { display: none !important; }
+
+  @media (max-width: 1050px) {
+    .stats, .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid2, .grid2-eq { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .sidebar {
+      position: fixed;
+      top: 66px;
+      left: 0;
+      height: calc(100vh - 66px);
+      z-index: 110;
+      width: 255px;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.2);
+    }
+    .sidebar.collapsed { width: 255px; padding: 18px 12px; transform: translateX(-105%); }
+    .navbar-title { font-size: 15px; }
+    .details, .filters, .sev { grid-template-columns: 1fr; }
+    .filters .wide { grid-column: auto; }
+    .main { padding: 18px 12px 45px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" title="Toggle Menu">☰</button>
+  <div class="navbar-title">
+    CFSI Centralized ICT Repository
+    <span>Children of Fatima School of Mabalacat, Inc. · Fault &amp; Asset Reporting</span>
+  </div>
+  <button class="acct-pill" id="headerAcctBtn" title="Switch or Manage Account">
+    <span class="role-tag student" id="headerRoleBadge">Student</span>
+    <span id="headerUserName">Ezekiel Jared</span>
+  </button>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="menu-label">Navigation Menu</div>
+    <button class="nav-button active" data-page="home">🏠 &nbsp; Home</button>
+    <button class="nav-button" data-page="history">🕘 &nbsp; History Report</button>
+    <button class="nav-button" data-page="help">❔ &nbsp; How to Use</button>
+    <button class="nav-button" data-page="accounts">👤 &nbsp; Accounts</button>
+    <button class="nav-button" data-page="settings">⚙️ &nbsp; Settings</button>
+
+    <div class="nav-divider"></div>
+    <div class="menu-label">Administration</div>
+    <button class="nav-button" data-page="admin" id="navAdminBtn">
+      🛠️ &nbsp; Admin Dashboard
+      <span class="lock-badge" id="adminLockBadge">🔒 Staff Only</span>
+    </button>
+  </aside>
+
+  <main class="main">
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <section class="page active" id="page-home">
+      <div class="welcome">
+        <div>
+          <h1>Centralized ICT &amp; Facility Fault Reporting</h1>
+          <p>Submit equipment or facility issues. Exact report date and time are automatically logged.</p>
+        </div>
+        <div id="homeQuickAdminBtnWrap" class="hide">
+          <button class="btn" onclick="window.appNav('admin')">Go to Admin Dashboard →</button>
+        </div>
+      </div>
+
+      <!-- Interactive Summary Cards -->
+      <div class="stats" id="homeStats">
+        <button class="stat-card" data-jump="all"><h3>Total Reports</h3><strong id="sTotal">0</strong><small>Click to view all</small></button>
+        <button class="stat-card s-crit" data-jump="Critical"><h3>Critical</h3><strong id="sCrit">0</strong><small>Click to filter Critical</small></button>
+        <button class="stat-card s-pend" data-jump="Pending"><h3>Pending</h3><strong id="sPend">0</strong><small>Click to filter Pending</small></button>
+        <button class="stat-card s-prog" data-jump="In Progress"><h3>In Progress</h3><strong id="sProg">0</strong><small>Click to filter active</small></button>
+        <button class="stat-card s-res" data-jump="Resolved"><h3>Resolved</h3><strong id="sRes">0</strong><small>Click to filter Resolved</small></button>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2 class="card-title">📝 Submit New Fault Report</h2>
+          <div class="ig">
+            <label>Reported By (Active Account)</label>
+            <input id="fReporterDisplay" readonly style="opacity:0.85; font-weight:600;">
+          </div>
+          <div class="ig">
+            <label>Equipment / Fault Title *</label>
+            <input id="fTitle" placeholder="e.g. Desktop PC #04 Blue Screen / Projector No Signal">
+          </div>
+          <div class="grid2-eq" style="gap:12px;">
+            <div class="ig">
+              <label>Category *</label>
+              <select id="fCat">
+                <option>Computer</option>
+                <option>Projector</option>
+                <option>Network / Wi-Fi</option>
+                <option>Electrical</option>
+                <option>Air Conditioning</option>
+                <option>Furniture</option>
+                <option>Plumbing</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="ig">
+              <label>Room / Location *</label>
+              <input id="fLoc" placeholder="e.g. ICT Lab 1, Room 204">
+            </div>
+          </div>
+          <div class="ig">
+            <label>Severity Level *</label>
+            <div class="sev" id="sev">
+              <div class="Critical">Critical</div>
+              <div class="High">High</div>
+              <div class="Moderate">Moderate</div>
+              <div class="Low sel">Low</div>
+            </div>
+          </div>
+          <div class="ig">
+            <label>Fault Description *</label>
+            <textarea id="fDesc" placeholder="Describe what happened, error messages, or asset tag number..."></textarea>
+          </div>
+          <div class="ig">
+            <label>Attach Photo Evidence (Optional)</label>
+            <input type="file" id="fPhoto" accept="image/*">
+            <img class="preview" id="preview" alt="Attachment preview">
+          </div>
+          <button class="btn full" id="submitBtn">Submit Fault Report</button>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 class="card-title">🚦 Severity Classification Guide</h2>
+            <div class="guide"><span class="dot" style="background:#dc2626"></span><div><h4>Critical</h4><p>Immediate safety hazard, electrical spark, or total ICT lab/network outage.</p></div></div>
+            <div class="guide"><span class="dostyle="background:#f97316"></span><div><h4>High</h4><p>Major equipment failure blocking class instruction or lab activities.</p></div></div>
+            <div class="guide"><span class="dot" style="background:#eab308"></span><div><h4>Moderate</h4><p>Intermittent issue or degraded performance with a temporary workaround.</p></div></div>
+            <div class="guide"><span class="dot" style="background:#2563eb"></span><div><h4>Low</h4><p>Minor cosmetic wear, loose accessory, or non-urgent maintenance.</p></div></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">🕒 Live System Clock</h2>
+            <p class="muted">Reports automatically capture the exact date and timestamp below upon submission:</p>
+            <div id="liveClock" style="font-size:18px; font-weight:700; color:var(--head); margin-top:10px; padding:12px; background:var(--soft); border-radius:8px; border:1px solid var(--bd);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY REPORT PAGE ==================== -->
+    <section class="page" id="page-history">
+      <div class="welcome">
+        <div>
+          <h1>History Report</h1>
+          <p>Complete repository log showing exact reported date &amp; time and resolved date &amp; time.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn sm ghost hist-tab active" data-hfilter="all">All</button>
+          <button class="btn sm ghost hist-tab" data-hfilter="Critical">Critical</button>
+          <button class="btn sm ghost hist-tab" data-hfilter="Pending">Pending</button>
+          <button class="btn sm ghost hist-tab" data-hfilter="In Progress">In Progress</button>
+          <button class="btn sm ghost hist-tab" data-hfilter="Resolved">Resolved</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="rt">
+          <h2 id="histHeading">All Submitted Reports</h2>
+          <span class="count" id="histCount">0 reports</span>
+        </div>
+        <div id="histList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO USE PAGE ==================== -->
+    <section class="page" id="page-help">
+      <div class="welcome">
+        <div>
+          <h1>How to Use the System</h1>
+          <p>Step-by-step instructions for Students, Teachers, and ICT Administrators.</p>
+        </div>
+      </div>
+      <div class="grid2-eq">
+        <div class="card">
+          <h2 class="card-title">🎓 For Students</h2>
+          <ol style="line-height:1.95; padding-left:20px; font-size:14px;">
+            <li>Open <strong>Accounts</strong> in the menu to verify your Student Name, ID, and Section (or switch accounts).</li>
+            <li>Go to <strong>Home</strong> and enter the Fault Title, Category, Room/Location, Severity, and Description.</li>
+            <li>Optionally attach a photo of the damaged equipment and click <strong>Submit Fault Report</strong>.</li>
+            <li>The system automatically timestamps the exact date and time of submission.</li>
+            <li>Check <strong>History Report</strong> anytime to monitor status updates and see the exact date &amp; time your report was resolved.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2 class="card-title">🛡️ For Teachers &amp; Administrators</h2>
+          <ol style="line-height:1.95; padding-left:20px; font-size:14px;">
+            <li>Navigate to <strong>Accounts</strong> (or click the top-right account badge) and sign in using a <strong>Teacher / Administrator</strong> account.</li>
+            <li>Once authenticated, open <strong>Admin Dashboard</strong> from the sidebar menu.</li>
+            <li>Click any category card (<strong>Critical</strong>, <strong>Pending</strong>, <strong>In Progress</strong>, <strong>Resolved</strong>) to instantly filter matching reports.</li>
+            <li>Use the advanced filters to search by <strong>Date Reported</strong>, <strong>Month Reported</strong>, <strong>Time Reported</strong>, <strong>Date Resolved</strong>, or <strong>Month Resolved</strong>.</li>
+            <li>Change a report's status to <strong>Resolved</strong> to automatically stamp the exact resolution date &amp; time.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACCOUNTS PAGE ==================== -->
+    <section class="page" id="page-accounts">
+      <div class="welcome">
+        <div>
+          <h1>Accounts &amp; Role Access</h1>
+          <p>Separate portals for Students and Teachers/Administrators.</p>
+        </div>
+      </div>
+
+      <!-- Current Active Account Banner -->
+      <div class="profile-banner">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+            <span class="role-tag student" id="profileRoleBadge">Student Account</span>
+            <span style="font-size:12px; opacity:0.85;" id="profileIdDisplay">ID: 2026-0142</span>
+          </div>
+          <h2 id="profileNameDisplay">Ezekiel Jared</h2>
+          <p id="profileMetaDisplay">Grade 12 - ICT Gosling · Student Access (Report &amp; Track Faults)</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn ghost" id="quickGoAdminBtn" style="background:#fbbf24; color:#451a03; border:0;" onclick="window.appNav('admin')">Open Admin Dashboard</button>
+          <button class="btn ghost" id="switchToDefaultStudentBtn" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.3);">Switch to Demo Student</button>
+        </div>
+      </div>
+
+      <div class="grid2-eq">
+        <!-- Student Sign In / Register Card -->
+        <div class="card">
+          <h2 class="card-title">🎓 Student Account Sign-In</h2>
+          <p class="muted" style="margin-bottom:14px;">Sign in with your student details to tag submitted fault reports with your name and section.</p>
+          <div class="ig">
+            <label>Student Full Name *</label>
+            <input id="stuNameInput" placeholder="e.g. Maria Clara Santos">
+          </div>
+          <div class="grid2-eq" style="gap:12px;">
+            <div class="ig">
+              <label>Student ID / LRN *</label>
+              <input id="stuIdInput" placeholder="e.g. 2026-0891">
+            </div>
+            <div class="ig">
+              <label>Grade &amp; Section *</label>
+              <input id="stuSecInput" placeholder="e.g. Grade 11 - STEM A">
+            </div>
+          </div>
+          <button class="btn full" id="stuLoginBtn">Sign In as Student</button>
+        </div>
+
+        <!-- Teacher / Administrator Login Card -->
+        <div class="card">
+          <h2 class="card-title">🛡️ Administrator / Teacher Login</h2>
+          <p class="muted" style="margin-bottom:14px;">Restricted to CFSI Faculty, Teachers, and ICT Administrators to manage and resolve faults.</p>
+          <div class="ig">
+            <label>Staff / Teacher Full Name *</label>
+            <input id="admNameInput" placeholder="e.g. Engr. Roberto Reyes">
+          </div>
+          <div class="grid2-eq" style="gap:12px;">
+            <div class="ig">
+              <label>Employee / Admin ID *</label>
+              <input id="admIdInput" placeholder="e.g. ADMIN-01">
+            </div>
+            <div class="ig">
+              <label>Admin / Teacher Passcode *</label>
+              <input type="password" id="admPassInput" placeholder="Enter passcode">
+            </div>
+          </div>
+          <button class="btn full" id="admLoginBtn" style="background:#0f766e;">Unlock Administrator / Teacher Access</button>
+
+          <div class="demo-box">
+            <strong>🔑 Authorized Staff Demo Credentials:</strong><br>
+            • Admin ID: <code>ADMIN-01</code> | Passcode: <code>cfsi2026</code><br>
+            • Teacher ID: <code>TEACHER-01</code> | Passcode: <code>teacher2026</code><br>
+            <button class="btn sm ghost" id="fillAdminDemoBtn" style="margin-top:8px;">Auto-Fill &amp; Sign In as Admin</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS PAGE ==================== -->
+    <section class="page" id="page-settings">
+      <div class="welcome">
+        <div>
+          <h1>Settings &amp; Repository Tools</h1>
+          <p>Customize display appearance and manage local browser repository data.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <h3>Dark Mode Theme</h3>
+            <p class="muted">Switch between high-contrast Light Mode and eye-friendly Dark Mode.</p>
+          </div>
+          <input type="checkbox" id="darkSwitch" style="width:22px; height:22px; cursor:pointer;">
+        </div>
+        <div class="row">
+          <div>
+            <h3>Load Sample Fault Reports</h3>
+            <p class="muted">Populate realistic ICT &amp; facility fault records across multiple dates, months, and times to test filtering.</p>
+          </div>
+          <button class="btn ghost" id="seedDataBtn">Load Sample Data</button>
+        </div>
+        <div class="row">
+          <div>
+            <h3>Export Repository (JSON Backup)</h3>
+            <p class="muted">Download all stored fault reports including exact reported and resolved timestamps.</p>
+          </div>
+          <button class="btn ghost" id="exportBtn">Download JSON</button>
+        </div>
+        <div class="row">
+          <div>
+            <h3>Clear All Stored Reports</h3>
+            <p class="muted">Permanently delete all reports saved in this browser's local storage.</p>
+          </div>
+          <button class="btn danger" id="clearAllBtn">Clear All Reports</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMINISTRATOR DASHBOARD ==================== -->
+    <section class="page" id="page-admin">
+      <div class="welcome">
+        <div>
+          <h1>Administrator &amp; Teacher Dashboard</h1>
+          <p>Click any category card below to view matching reports, or filter by exact date, month, and time.</p>
+        </div>
+        <span class="badge st-Resolved" id="adminWelcomeTag">Authenticated Staff</span>
+      </div>
+
+      <!-- Clickable Category Stat Cards -->
+      <div class="stats" id="adminStats">
+        <button class="stat-card sel" data-f="all">
+          <h3>Total Reports</h3>
+          <strong id="aTotal">0</strong>
+          <small>Show all categories</small>
+        </button>
+        <button class="stat-card s-crit" data-f="Critical">
+          <h3>Critical</h3>
+          <strong id="aCrit">0</strong>
+          <small>Show Critical faults</small>
+        </button>
+        <button class="stat-card s-pend" data-f="Pending">
+          <h3>Pending</h3>
+          <strong id="aPend">0</strong>
+          <small>Show Pending faults</small>
+        </button>
+        <button class="stat-card s-prog" data-f="In Progress">
+          <h3>In Progress</h3>
+          <strong id="aProg">0</strong>
+          <small>Show In Progress</small>
+        </button>
+        <button class="stat-card s-res" data-f="Resolved">
+          <h3>Resolved</h3>
+          <strong id="aRes">0</strong>
+          <small>Show Resolved faults</small>
+        </button>
+      </div>
+
+      <!-- Analytical Summary Card -->
+      <div class="card">
+        <div class="rt">
+          <h2>📊 Automated Repository Summary</h2>
+          <button class="btn sm" id="aiBtn">Generate Summary Report</button>
+        </div>
+        <div class="ai" id="aiOut">Click <strong>"Generate Summary Report"</strong> to analyze fault distribution, urgent unresolved items, and average resolution time.</div>
+      </div>
+
+      <!-- Comprehensive Date, Month, Time & Category Filters -->
+      <div class="card">
+        <div class="rt" style="margin-bottom:6px;">
+          <h2>🔍 Filter Fault Reports</h2>
+          <button class="btn sm ghost" id="clearBtn">Reset All Filters</button>
+        </div>
+        <p class="muted">Filter by category, severity, exact date reported, month reported, specific time reported, or resolved date &amp; time.</p>
+
+        <div class="filter-section-title">Category, Status &amp; Keyword</div>
+        <div class="filters">
+          <div>
+            <label>Severity Level</label>
+            <select id="fPri">
+              <option value="all">All Severities</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label>Current Status</label>
+            <select id="fSta">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div>
+            <label>Equipment Category</label>
+            <select id="fCatFilter">
+              <option value="all">All Categories</option>
+              <option>Computer</option>
+              <option>Projector</option>
+              <option>Network / Wi-Fi</option>
+              <option>Electrical</option>
+              <option>Air Conditioning</option>
+              <option>Furniture</option>
+              <option>Plumbing</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Search Keyword / Reporter</label>
+            <input type="search" id="fSearch" placeholder="ID, room, title, student...">
+          </div>
+        </div>
+
+        <div class="filter-section-title">When Fault Was Reported (Date, Month &amp; Specific Time)</div>
+        <div class="filters">
+          <div>
+            <label>Exact Date Reported</label>
+            <input type="date" id="fRepExact">
+          </div>
+          <div>
+            <label>Month Reported</label>
+            <input type="month" id="fMonth">
+          </div>
+          <div>
+            <label>Time Reported (From)</label>
+            <input type="time" id="fTimeFrom">
+          </div>
+          <div>
+            <label>Time Reported (To)</label>
+            <input type="time" id="fTimeTo">
+          </div>
+        </div>
+
+        <div class="filter-section-title">When Fault Was Resolved (Date, Month &amp; Specific Time)</div>
+        <div class="filters">
+          <div>
+            <label>Exact Date Resolved</label>
+            <input type="date" id="fResExact">
+          </div>
+          <div>
+            <label>Month Resolved</label>
+            <input type="month" id="fMonthRes">
+          </div>
+          <div>
+            <label>Time Resolved (From)</label>
+            <input type="time" id="fResTimeFrom">
+          </div>
+          <div>
+            <label>Time Resolved (To)</label>
+            <input type="time" id="fResTimeTo">
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtered Results -->
+      <div class="card">
+        <div class="rt">
+          <h2 id="adminListHeading">Submitted Fault Reports</h2>
+          <span class="count" id="rCount">0 reports</span>
+        </div>
+        <div id="activeFilterBar" class="active-filter-bar hide"></div>
+        <div id="adminList"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const KEY = "cfsiReports";
+  const USER_KEY = "cfsiActiveUser";
+  const $ = id => document.getElementById(id);
+
+  let sev = "Low";
+  let photo = "";
+  let quick = "all";
+  let histQuick = "all";
+  let confirmClearArmed = false;
+
+  // Default Student Account
+  const DEFAULT_STUDENT = {
+    role: "student",
+    name: "Ezekiel Jared",
+    id: "2026-0142",
+    section: "Grade 12 - ICT Strand"
+  };
+
+  // Valid Staff / Admin Passcodes
+  const STAFF_PASSCODES = ["cfsi2026", "teacher2026", "admin123"];
+
+  /* ---------- Toast Notification (No alert/confirm) ---------- */
+  let toastTimer = null;
+  function notify(msg, type = "info") {
+    const t = $("toast");
+    t.textContent = msg;
+    t.className = "toast " + (type === "error" ? "error" : type === "success" ? "success" : "");
+    t.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = "none"; }, 3600);
+  }
+
+  /* ---------- Account Management ---------- */
+  function getUser() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+      if (raw && raw.role && raw.name) return raw;
+    } catch (e) {}
+    return { ...DEFAULT_STUDENT };
+  }
+
+  function setUser(userObj) {
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(userObj));
+    } catch (e) {}
+    syncAccountUI();
+  }
+
+  function isAdmin() {
+    return getUser().role === "admin";
+  }
+
+  function syncAccountUI() {
+    const u = getUser();
+    const admin = u.role === "admin";
+
+    // Header pill
+    $("headerRoleBadge").textContent = admin ? "Admin / Teacher" : "Student";
+    $("headerRoleBadge").className = "role-tag " + (admin ? "admin" : "student");
+    $("headerUserName").textContent = u.name;
+
+    // Sidebar Admin Lock indicator
+    $("adminLockBadge").textContent = admin ? "Unlocked" : "🔒 Staff Only";
+    $("adminLockBadge").style.background = admin ? "rgba(22,163,74,0.22)" : "rgba(148,163,184,0.22)";
+    $("adminLockBadge").style.color = admin ? "#15803d" : "";
+
+    // Home page quick button & reporter field
+    $("homeQuickAdminBtnWrap").classList.toggle("hide", !admin);
+    $("fReporterDisplay").value = admin
+      ? `${u.name} (${u.id} · Faculty/Admin)`
+      : `${u.name} (${u.id} · ${u.section || "Student"})`;
+
+    // Accounts page profile banner
+    $("profileRoleBadge").textContent = admin ? "Administrator / Teacher Account" : "Student Account";
+    $("profileRoleBadge").className = "role-tag " + (admin ? "admin" : "student");
+    $("profileIdDisplay").textContent = "ID: " + u.id;
+    $("profileNameDisplay").textContent = u.name;
+    $("profileMetaDisplay").textContent = admin
+      ? "CFSI Faculty / ICT Administrator · Full Dashboard & Resolution Access"
+      : `${u.section || "Student"} · Student Access (Submit & Track Fault Reports)`;
+
+    $("quickGoAdminBtn").classList.toggle("hide", !admin);
+    $("adminWelcomeTag").textContent = `Signed in as: ${u.name} (${u.id})`;
+  }
+
+  /* ---------- Date & Specific Time Formatters ---------- */
+  const pad = n => String(n).padStart(2, "0");
+
+  function formatExactDateTime(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    const datePart = d.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+    const timePart = d.toLocaleTimeString(undefined, {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    });
+    return `${datePart} at ${timePart}`;
+  }
+
+  function formatDuration(startIso, endIso) {
+    if (!startIso || !endIso) return "";
+    const diff = new Date(endIso) - new Date(startIso);
+    if (isNaN(diff) || diff < 0) return "";
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return " (< 1 min)";
+    if (mins < 60) return ` (${mins} min${mins === 1 ? "" : "s"})`;
+    const hrs = (mins / 60).toFixed(1);
+    return ` (${hrs} hrs)`;
+  }
+
+  const dayKey = iso => {
+    const d = new Date(iso);
+    return isNaN(d) ? "" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const monKey = iso => dayKey(iso).slice(0, 7);
+  const timeKey = iso => {
+    const d = new Date(iso);
+    return isNaN(d) ? "" : `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  function updateLiveClock() {
+    const el = $("liveClock");
+    if (el) el.textContent = formatExactDateTime(new Date().toISOString());
+  }
+  setInterval(updateLiveClock, 1000);
+
+  /* ---------- Storage & Data Normalization ---------- */
+  function norm(r) {
+    const st = String(r.status || "Pending").toLowerCase();
+    r.status = /resol|complet/.test(st) ? "Resolved" : /progress/.test(st) ? "In Progress" : "Pending";
+    const p = String(r.priority || r.severity || "Low");
+    r.priority = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+    r.category = r.category || r.type || "Other";
+    r.reportedAt = r.reportedAt || r.createdAt || r.date || r.submittedAt || null;
+    r.resolvedAt = r.status === "Resolved" ? (r.resolvedAt || null) : null;
+    r.reporterName = r.reporterName || "Student Reporter";
+    r.reporterId = r.reporterId || "—";
+    r.reporterSection = r.reporterSection || "";
+    r.adminNote = r.adminNote || "";
+    r.resolvedBy = r.resolvedBy || "";
+    r.id = r.id || "CFSI-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    return r;
+  }
+
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(d) ? d.map(norm) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function save(r) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(r));
+      return true;
+    } catch (e) {
+      notify("Browser storage is full. Try uploading a smaller photo.", "error");
+      return false;
+    }
+  }
+
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  /* ---------- Navigation & Access Guard ---------- */
+  function show(pageName) {
+    if (pageName === "admin" && !isAdmin()) {
+      notify("Administrator Dashboard requires a Teacher or Admin login.", "error");
+      pageName = "accounts";
+    }
+    document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + pageName));
+    document.querySelectorAll(".nav-button").forEach(b => b.classList.toggle("active", b.dataset.page === pageName));
+    if (window.innerWidth <= 720) $("sidebar").classList.add("collapsed");
+    render();
+  }
+  window.appNav = show;
+
+  document.querySelectorAll(".nav-button").forEach(btn => {
+    btn.onclick = () => show(btn.dataset.page);
+  });
+
+  $("menuToggle").onclick = () => $("sidebar").classList.toggle("collapsed");
+  $("headerAcctBtn").onclick = () => show("accounts");
+
+  /* ---------- Account Form Handlers ---------- */
+  $("stuLoginBtn").onclick = () => {
+    const name = $("stuNameInput").value.trim();
+    const id = $("stuIdInput").value.trim();
+    const section = $("stuSecInput").value.trim();
+    if (!name || !id || !section) {
+      notify("Please enter Student Name, Student ID, and Grade/Section.", "error");
+      return;
+    }
+    setUser({ role: "student", name, id, section });
+    notify(`Signed in as Student: ${name}`, "success");
+    show("home");
+  };
+
+  $("switchToDefaultStudentBtn").onclick = () => {
+    setUser({ ...DEFAULT_STUDENT });
+    notify("Switched to Demo Student account (Ezekiel Jared).", "success");
+    if (document.querySelector("#page-admin.active")) show("home");
+  };
+
+  $("admLoginBtn").onclick = () => {
+    const name = $("admNameInput").value.trim();
+    const id = $("admIdInput").value.trim();
+    const pass = $("admPassInput").value.trim();
+    if (!name || !id || !pass) {
+      notify("Please enter Staff Name, Employee/Admin ID, and Passcode.", "error");
+      return;
+    }
+    if (!STAFF_PASSCODES.includes(pass.toLowerCase())) {
+      notify("Invalid Administrator/Teacher passcode. Check demo credentials below.", "error");
+      return;
+    }
+    setUser({ role: "admin", name, id, section: "Faculty / Administration" });
+    $("admPassInput").value = "";
+    notify(`Administrator access unlocked for ${name}.`, "success");
+    show("admin");
+  };
+
+  $("fillAdminDemoBtn").onclick = () => {
+    $("admNameInput").value = "Sir Raven M Zuñiga (Head IT Coordinator)";
+    $("admIdInput").value = "ADMIN-01";
+    $("admPassInput").value = "cfsi2026";
+    $("admLoginBtn").click();
+  };
+
+  /* ---------- Student / User: Submit Fault Report ---------- */
+  document.querySelectorAll("#sev div").forEach(d => {
+    d.onclick = () => {
+      sev = d.textContent;
+      document.querySelectorAll("#sev div").forEach(x => x.classList.toggle("sel", x === d));
+    };
+  });
+
+  $("fPhoto").onchange = e => {
+    const f = e.target.files[0];
+    photo = "";
+    $("preview").style.display = "none";
+    if (!f) return;
+    const img = new Image();
+    const rd = new FileReader();
+    rd.onload = () => {
+      img.onload = () => {
+        const s = Math.min(1, 800 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = img.width * s;
+        c.height = img.height * s;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        photo = c.toDataURL("image/jpeg", 0.72);
+        $("preview").src = photo;
+        $("preview").style.display = "block";
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+     };
+
+  $("submitBtn").onclick = () => {
+    const title = $("fTitle").value.trim();
+    const loc = $("fLoc").value.trim();
+    const desc = $("fDesc").value.trim();
+    if (!title || !loc || !desc) {
+      notify("Please fill in Equipment Title, Room/Location, and Description.", "error");
+      return;
+    }
+    const u = getUser();
+    const reports = load();
+    const id = "CFSI-" + Date.now().toString(36).toUpperCase();
+    const nowIso = new Date().toISOString();
+
+    reports.unshift({
+      id,
+      title,
+      category: $("fCat").value,
+      location: loc,
+      priority: sev,
+      description: desc,
+      photo,
+      status: "Pending",
+      reportedAt: nowIso,
+      resolvedAt: null,
+      reporterName: u.name,
+      reporterId: u.id,
+      reporterSection: u.section || "",
+      adminNote: "",
+      resolvedBy: ""
+    });
+
+    if (!save(reports)) return;
+
+    ["fTitle", "fLoc", "fDesc", "fPhoto"].forEach(i => $(i).value = "");
+    photo = "";
+    $("preview").style.display = "none";
+    notify(`Report ${id} logged at ${formatExactDateTime(nowIso)}`, "success");
+    render();
+  };
+
+  /* ---------- Report Card HTML Builder ---------- */
+  function renderCard(r, adminControls) {
+    const repLabel = r.reporterSection
+      ? `${esc(r.reporterName)} (${esc(r.reporterId)} · ${esc(r.reporterSection)})`
+      : `${esc(r.reporterName)} (${esc(r.reporterId)})`;
+
+    const resolvedText = r.status === "Resolved" && r.resolvedAt
+      ? `${formatExactDateTime(r.resolvedAt)}${formatDuration(r.reportedAt, r.resolvedAt)}`
+      : "Not yet resolved";
+
+    return `
+      <div class="report">
+        <div class="rh">
+          <div>
+            <div class="rtitle">${esc(r.title || r.category)}</div>
+            <div class="meta">Report ID: <strong>${esc(r.id)}</strong> · Reported by: <strong>${repLabel}</strong></div>
+          </div>
+          <div class="badges">
+            <span class="badge p-${esc(r.priority)}">${esc(r.priority)}</span>
+            <span class="badge st-${esc(r.status).replace(" ", "-")}">${esc(r.status)}</span>
+          </div>
+        </div>
+
+        <div class="details">
+          <div class="box"><b>📂 Category</b>${esc(r.category)}</div>
+          <div class="box"><b>📍 Room / Location</b>${esc(r.location || "—")}</div>
+          <div class="box"><b>🕒 Reported Date &amp; Time</b>${formatExactDateTime(r.reportedAt)}</div>
+          <div class="box"><b>✅ Resolved Date &amp; Time</b>${resolvedText}</div>
+          <div class="box"><b>👤 Reporter ID</b>${esc(r.reporterId || "—")}</div>
+          <div class="box"><b>🛠️ Handled By</b>${esc(r.resolvedBy || "Awaiting Staff Action")}</div>
+        </div>
+
+        <div class="desc">${esc(r.description || "")}</div>
+        ${r.adminNote ? `<div class="admin-note-box"><strong>Admin / Technician Note:</strong> ${esc(r.adminNote)}</div>` : ""}
+        ${r.photo && /^data:image\//.test(r.photo) ? `<img class="rimg" src="${r.photo}" alt="Fault evidence">` : ""}
+
+        ${adminControls ? `
+          <div class="ctrl">
+            <label><b>Update Status:</b></label>
+            <select data-id="${esc(r.id)}">
+              ${["Pending", "In Progress", "Resolved"].map(s => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}
+            </select>
+            <input type="text" data-note="${esc(r.id)}" value="${esc(r.adminNote || "")}" placeholder="Optional resolution / technician note...">
+            <button class="btn sm" data-upd="${esc(r.id)}">Save Update</button>
+            <button class="btn sm ghost" data-del="${esc(r.id)}" style="color:#dc2626;">Delete</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  /* ---------- Filtering & Statistics ---------- */
+  function computeStats(r) {
+    const countStatus = s => r.filter(x => x.status === s).length;
+    return {
+      total: r.length,
+      crit: r.filter(x => x.priority === "Critical").length,
+      pend: countStatus("Pending"),
+      prog: countStatus("In Progress"),
+      res: countStatus("Resolved")
+    };
+  }
+
+  function applyCategoryFilter(list, catFilter) {
+    if (catFilter === "all") return list;
+    if (catFilter === "Critical") return list.filter(r => r.priority === "Critical");
+    return list.filter(r => r.status === catFilter);
+  }
+
+  function getFilteredAdminReports(all) {
+    const val = id => $(id).value;
+    const q = val("fSearch").toLowerCase().trim();
+
+    return all.filter(r => {
+      // Quick category card filter (Critical, Pending, In Progress, Resolved, or All)
+      if (quick !== "all") {
+        if (quick === "Critical" && r.priority !== "Critical") return false;
+        if (quick !== "Critical" && r.status !== quick) return false;
+      }
+
+      if (val("fPri") !== "all" && r.priority !== val("fPri")) return false;
+      if (val("fSta") !== "all" && r.status !== val("fSta")) return false;
+      if (val("fCatFilter") !== "all" && r.category !== val("fCatFilter")) return false;
+
+      // Reported Date, Month, and Specific Time
+      const repDay = r.reportedAt ? dayKey(r.reportedAt) : "";
+      const repMon = r.reportedAt ? monKey(r.reportedAt) : "";
+      const repTime = r.reportedAt ? timeKey(r.reportedAt) : "";
+
+      if (val("fRepExact") && repDay !== val("fRepExact")) return false;
+      if (val("fMonth") && repMon !== val("fMonth")) return false;
+      if (val("fTimeFrom") && (!repTime || repTime < val("fTimeFrom"))) return false;
+      if (val("fTimeTo") && (!repTime || repTime > val("fTimeTo"))) return false;
+
+      // Resolved Date, Month, and Specific Time
+      const resDay = r.resolvedAt ? dayKey(r.resolvedAt) : "";
+      const resMon = r.resolvedAt ? monKey(r.resolvedAt) : "";
+      const resTime = r.resolvedAt ? timeKey(r.resolvedAt) : "";
+
+      if (val("fResExact") && resDay !== val("fResExact")) return false;
+      if (val("fMonthRes") && resMon !== val("fMonthRes")) return false;
+      if (val("fResTimeFrom") && (!resTime || resTime < val("fResTimeFrom"))) return false;
+      if (val("fResTimeTo") && (!resTime || resTime > val("fResTimeTo"))) return false;
+
+      // Keyword search
+      if (q) {
+        const hay = [r.id, r.title, r.category, r.location, r.description, r.reporterName, r.reporterId, r.reporterSection]
+          .join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderActiveFilterChips() {
+    const bar = $("activeFilterBar");
+    const chips = [];
+    if (quick !== "all") chips.push(`Category Card: ${quick}`);
+    if ($("fPri").value !== "all") chips.push(`Severity: ${$("fPri").value}`);
+    if ($("fSta").value !== "all") chips.push(`Status: ${$("fSta").value}`);
+    if ($("fCatFilter").value !== "all") chips.push(`Equipment: ${$("fCatFilter").value}`);
+    if ($("fRepExact").value) chips.push(`Reported Date: ${$("fRepExact").value}`);
+    if ($("fMonth").value) chips.push(`Reported Month: ${$("fMonth").value}`);
+    if ($("fTimeFrom").value || $("fTimeTo").value) chips.push(`Reported Time: ${$("fTimeFrom").value || "00:00"} – ${$("fTimeTo").value || "23:59"}`);
+    if ($("fResExact").value) chips.push(`Resolved Date: ${$("fResExact").value}`);
+    if ($("fMonthRes").value) chips.push(`Resolved Month: ${$("fMonthRes").value}`);
+    if ($("fResTimeFrom").value || $("fResTimeTo").value) chips.push(`Resolved Time: ${$("fResTimeFrom").value || "00:00"} – ${$("fResTimeTo").value || "23:59"}`);
+    if ($("fSearch").value.trim()) chips.push(`Search: "${$("fSearch").value.trim()}"`);
+
+    if (!chips.length) {
+      bar.classList.add("hide");
+      bar.innerHTML = "";
+      return;
+    }
+    bar.classList.remove("hide");
+    bar.innerHTML = `<strong>Active Filters:</strong> ` +
+      chips.map(c => `<span class="filter-chip">${esc(c)}</span>`).join("") +
+      ` <button class="btn sm ghost" style="margin-left:auto;" onclick="document.getElementById('clearBtn').click()">Clear All</button>`;
+  }
+
+  /* ---------- Main Render Function ---------- */
+  function render() {
+    const all = load();
+    const s = computeStats(all);
+
+    // Home Stats
+    $("sTotal").textContent = s.total;
+    $("sCrit").textContent = s.crit;
+    $("sPend").textContent = s.pend;
+    $("sProg").textContent = s.prog;
+    $("sRes").textContent = s.res;
+
+    // Admin Stats
+    $("aTotal").textContent = s.total;
+    $("aCrit").textContent = s.crit;
+    $("aPend").textContent = s.pend;
+    $("aProg").textContent = s.prog;
+    $("aRes").textContent = s.res;
+
+    // Highlight active Admin category stat card
+    document.querySelectorAll("#adminStats .stat-card").forEach(b => {
+      b.classList.toggle("sel", b.dataset.f === quick);
+    });
+
+    // History Report Page
+    const histFiltered = applyCategoryFilter(all, histQuick);
+    $("histHeading").textContent = histQuick === "all" ? "All Submitted Reports" : `${histQuick} Reports`;
+    $("histCount").textContent = `${histFiltered.length} report${histFiltered.length === 1 ? "" : "s"}`;
+    document.querySelectorAll(".hist-tab").forEach(btn => {
+      const on = btn.dataset.hfilter === histQuick;
+      btn.style.background = on ? "var(--navy)" : "";
+      btn.style.color = on ? "#fff" : "";
+    });
+    $("histList").innerHTML = histFiltered.length
+      ? histFiltered.map(r => renderCard(r, false)).join("")
+      : `<div class="empty">📋 No reports found under <strong>${esc(histQuick)}</strong>.</div>`;
+
+    // Admin Dashboard List
+    const adminFiltered = getFilteredAdminReports(all);
+    $("adminListHeading").textContent = quick === "all" ? "Submitted Fault Reports" : `${quick} Fault Reports`;
+    $("rCount").textContent = `${adminFiltered.length} report${adminFiltered.length === 1 ? "" : "s"}`;
+    renderActiveFilterChips();
+    $("adminList").innerHTML = adminFiltered.length
+      ? adminFiltered.map(r => renderCard(r, true)).join("")
+      : `<div class="empty">🔍 No fault reports match the selected category or date/time filters.</div>`;
+  }
+
+  /* ---------- Interactive Category Card Clicks ---------- */
+  // Admin Dashboard stat cards (Critical, Pending, In Progress, Resolved, Total)
+  document.querySelectorAll("#adminStats .stat-card").forEach(btn => {
+    btn.onclick = () => {
+      quick = btn.dataset.f;
+      // Sync dropdowns smoothly when clicking specific cards
+      if (quick === "Critical") {
+        $("fPri").value = "Critical";
+        $("fSta").value = "all";
+      } else if (["Pending", "In Progress", "Resolved"].includes(quick)) {
+        $("fSta").value = quick;
+        $("fPri").value = "all";
+      } else {
+        $("fPri").value = "all";
+        $("fSta").value = "all";
+      }
+      render();
+    };
+  });
+
+  // Home page stat cards jump to Admin Dashboard (if admin) or History Report (if student)
+  document.querySelectorAll("#homeStats .stat-card").forEach(btn => {
+    btn.onclick = () => {
+      const targetCat = btn.dataset.jump;
+      if (isAdmin()) {
+        quick = targetCat;
+        if (targetCat === "Critical") { $("fPri").value = "Critical"; $("fSta").value = "all"; }
+        else if (["Pending", "In Progress", "Resolved"].includes(targetCat)) { $("fSta").value = targetCat; $("fPri").value = "all"; }
+        else { $("fPri").value = "all"; $("fSta").value = "all"; }
+        show("admin");
+      } else {
+        histQuick = targetCat;
+        show("history");
+      }
+    };
+  });
+
+  // History Report filter tabs
+  document.querySelectorAll(".hist-tab").forEach(btn => {
+    btn.onclick = () => {
+      histQuick = btn.dataset.hfilter;
+      render();
+    };
+  });
+
+  /* ---------- Admin Actions: Update Status, Resolved Timestamp & Delete ---------- */
+  $("adminList").onclick = e => {
+    const updId = e.target.dataset.upd;
+    const delId = e.target.dataset.del;
+
+    if (updId) {
+      if (!isAdmin()) {
+        notify("Unauthorized action. Please sign in as Administrator/Teacher.", "error");
+        return;
+      }
+      const sel = $("adminList").querySelector(`select[data-id="${CSS.escape(updId)}"]`);
+      const noteInput = $("adminList").querySelector(`input[data-note="${CSS.escape(updId)}"]`);
+      const all = load();
+      const r = all.find(x => x.id === updId);
+      if (!r || !sel) return;
+
+      const prevStatus = r.status;
+      r.status = sel.value;
+      r.adminNote = noteInput ? noteInput.value.trim() : r.adminNote;
+      const u = getUser();
+
+      if (r.status === "Resolved") {
+        if (prevStatus !== "Resolved" || !r.resolvedAt) {
+          r.resolvedAt = new Date().toISOString();
+        }
+        r.resolvedBy = `${u.name} (${u.id})`;
+        notify(`Report ${r.id} marked Resolved on ${formatExactDateTime(r.resolvedAt)}`, "success");
+      } else {
+        r.resolvedAt = null;
+        r.resolvedBy = r.status === "In Progress" ? `${u.name} (${u.id})` : "";
+        notify(`Report ${r.id} updated to ${r.status}.`, "info");
+      }
+
+      save(all);
+      render();
+    }
+
+    if (delId) {
+      if (!isAdmin()) return;
+      const all = load().filter(x => x.id !== delId);
+      save(all);
+      notify(`Report ${delId} removed from repository.`, "info");
+      render();
+    }
+  };
+
+  /* ---------- Admin Filter Listeners ---------- */
+  const filterInputs = [
+    "fPri", "fSta", "fCatFilter", "fSearch",
+    "fRepExact", "fMonth", "fTimeFrom", "fTimeTo",
+    "fResExact", "fMonthRes", "fResTimeFrom", "fResTimeTo"
+  ];
+  filterInputs.forEach(id => {
+    $(id).oninput = () => {
+      // Keep quick card highlight synced if user changes dropdowns manually
+      if (id === "fPri" || id === "fSta") quick = "all";
+      render();
+    };
+    $(id).onchange = () => {
+      if (id === "fPri" || id === "fSta") quick = "all";
+      render();
+    };
+  });
+
+  $("clearBtn").onclick = () => {
+    [
+      "fSearch", "fRepExact", "fMonth", "fTimeFrom", "fTimeTo",
+      "fResExact", "fMonthRes", "fResTimeFrom", "fResTimeTo"
+    ].forEach(id => $(id).value = "");
+    $("fPri").value = "all";
+    $("fSta").value = "all";
+    $("fCatFilter").value = "all";
+    quick = "all";
+    render();
+    notify("All filters reset.", "info");
+  };
+
+  /* ---------- Automated Analytical Summary ---------- */
+  $("aiBtn").onclick = () => {
+    const all = load();
+    const s = computeStats(all);
+    const out = $("aiOut");
+    if (!all.length) {
+      out.textContent = "No reports stored in the repository yet.";
+      return;
+    }
+    const urgent = all.filter(r => ["Critical", "High"].includes(r.priority) && r.status !== "Resolved").length;
+    const cats = {};
+    all.forEach(r => cats[r.category] = (cats[r.category] || 0) + 1);
+    const topCats = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+    const resTimes = all
+      .filter(r => r.resolvedAt && r.reportedAt)
+      .map(r => new Date(r.resolvedAt) - new Date(r.reportedAt))
+      .filter(ms => ms >= 0);
+
+    const avgRes = resTimes.length
+      ? (resTimes.reduce((a, b) => a + b, 0) / resTimes.length / 3600000).toFixed(2) + " hours"
+      : "No resolved reports recorded yet";
+
+    out.innerHTML = `
+      <h3>Repository Overview</h3>
+      <p>Total of <strong>${s.total}</strong> fault report(s): <strong>${s.res}</strong> Resolved, <strong>${s.pend}</strong> Pending, and <strong>${s.prog}</strong> In Progress.</p>
+      <h3>Critical &amp; High Priority Alert</h3>
+      <p>${urgent ? `⚠️ <strong>${urgent}</strong> unresolved Critical/High report(s) require immediate technician attention.` : "✅ Zero unresolved Critical or High severity faults."}</p>
+      <h3>Most Affected Categories</h3>
+      <ul>${topCats.map(([c, n]) => `<li><strong>${esc(c)}</strong>: ${n} report(s)</li>`).join("")}</ul>
+      <h3>Mean Resolution Turnaround Time</h3>
+      <p>${avgRes}</p>
+    `;
+  };
+
+   /* ---------- Settings: Dark Mode, Sample Data, Export & Clear ---------- */
+  function setDark(on) {
+    document.body.classList.toggle("dark", on);
+    $("darkSwitch").checked = on;
+    try { localStorage.setItem("cfsiDark", on ? "1" : "0"); } catch (e) {}
+  }
+  $("darkSwitch").onchange = e => setDark(e.target.checked);
+
+  $("seedDataBtn").onclick = () => {
+    const existing = load();
+    const samples = [
+      {
+        id: "CFSI-2026A1",
+        title: "Main Server Rack UPS Beeping & Overheating",
+        category: "Electrical",
+        location: "ICT Server Room, 2nd Floor",
+        priority: "Critical",
+        description: "Primary UPS unit is emitting continuous alarm and battery temperature warning.",
+        photo: "",
+        status: "Pending",
+        reportedAt: "2026-11-16T08:15:22.000Z",
+        resolvedAt: null,
+        reporterName: "Angela Mendoza",
+        reporterId: "2026-0319",
+        reporterSection: "Grade 12 - ICT A",
+        adminNote: "",
+        resolvedBy: ""
+      },
+      {
+        id: "CFSI-2026B2",
+        title: "Epson Projector Lamp Flickering in Room 302",
+        category: "Projector",
+        location: "Room 302 - Senior High Bldg",
+        priority: "High",
+        description: "HDMI signal drops every 3 minutes and lamp indicator blinks orange.",
+        photo: "",
+        status: "In Progress",
+        reportedAt: "2026-11-15T13:42:10.000Z",
+        resolvedAt: null,
+        reporterName: "Mark Anthony Cruz",
+        reporterId: "2026-0411",
+        reporterSection: "Grade 11 - STEM B",
+        adminNote: "Replacement HDMI cable and lamp module ordered.",
+        resolvedBy: "Sir. Raven Zuñiga (ADMIN-01)"
+      },
+      {
+        id: "CFSI-2026C3",
+        title: "ICT Lab 2 Wi-Fi Access Point No Internet",
+        category: "Network / Wi-Fi",
+        location: "ICT Laboratory 2",
+        priority: "Critical",
+        description: "All 35 student workstations disconnected from CFSI-Student-WiFi during practical exam.",
+        photo: "",
+        status: "Resolved",
+        reportedAt: "2026-10-24T09:05:14.000Z",
+        resolvedAt: "2026-10-24T10:20:45.000Z",
+        reporterName: "Ezekiel Jared",
+        reporterId: "2026-0142",
+        reporterSection: "Grade 12 - ICT Strand",
+        adminNote: "Reset PoE switch port 4 and reconfigured DHCP lease pool.",
+        resolvedBy: "Sir. Raven Zuñiga (ADMIN-01)"
+      },
+      {
+        id: "CFSI-2026D4",
+        title: "Workstation PC-12 Keyboard Missing Spacebar Keycap",
+        category: "Computer",
+        location: "ICT Laboratory 1",
+        priority: "Low",
+        description: "USB keyboard spacebar stabilizer broken; needs replacement keyboard.",
+        photo: "",
+        status: "Resolved",
+        reportedAt: "2026-11-10T14:18:05.000Z",
+        resolvedAt: "2026-11-10T15:02:30.000Z",
+        reporterName: "Sofia Isabel Lim",
+        reporterId: "2026-0528",
+        reporterSection: "Grade 10 - Einstein",
+        adminNote: "Replaced with spare Logitech USB keyboard from ICT stockroom.",
+        resolvedBy: "Sir. Raven Zuñiga (ADMIN-01)"
+      }
+    ];
+    const merged = [...samples.filter(s => !existing.some(e => e.id === s.id)), ...existing];
+    save(merged);
+    render();
+    notify("Sample fault reports loaded into repository.", "success");
+  };
+
+  $("exportBtn").onclick = () => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(load(), null, 2));
+    const a = document.createElement("a");
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", `CFSI_Fault_Repository_${dayKey(new Date().toISOString())}.json`);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    notify("JSON backup downloaded.", "success");
+  };
+
+  $("clearAllBtn").onclick = () => {
+    if (!confirmClearArmed) {
+      confirmClearArmed = true;
+      $("clearAllBtn").textContent = "Click Again to Confirm Delete";
+      setTimeout(() => {
+        confirmClearArmed = false;
+        $("clearAllBtn").textContent = "Clear All Reports";
+      }, 4000);
+      return;
+    }
+    localStorage.removeItem(KEY);
+    confirmClearArmed = false;
+    $("clearAllBtn").textContent = "Clear All Reports";
+    render();
+    notify("All stored reports cleared.", "info");
+  };
+
+  /* ---------- Initialize ---------- */
+  try { setDark(localStorage.getItem("cfsiDark") === "1"); } catch (e) {}
+  syncAccountUI();
+  updateLiveClock();
+  render();
+})();
+</script>
+</body>
+</html>
